@@ -9,6 +9,9 @@ __pycache__/
 htmlcov/
 
 # Generated data and outputs
+data/raw/*
+!data/raw/README.md
+!data/raw/source_manifest.md
 data/processed/*
 results/figures/*
 results/tables/*

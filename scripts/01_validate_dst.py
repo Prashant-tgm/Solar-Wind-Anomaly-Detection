@@ -14,7 +14,9 @@ from src.preprocessing import clean_dst, validate_hourly_cadence  # noqa: E402
 
 
 def main() -> None:
-    source = ROOT / "hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv"
+    source = ROOT / "data" / "raw" / "hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv"
+    if not source.exists():
+        source = ROOT / "hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv"
     frame, metadata = read_hapi_csv(source, value_name="dst")
     cleaned = clean_dst(frame)
     output = PROCESSED_DIR / "dst_cleaned.csv"

@@ -16,6 +16,17 @@
 
 ## Solar-wind data
 
-Not acquired yet. Add the source URL, retrieval date, OMNI fields, units,
-quality flags and timestamp convention here when the pilot dataset is obtained.
+- **Source:** NASA CDAWeb HAPI
+- **Dataset:** `OMNI2_H0_MRG1HR`
+- **Endpoint:** `https://cdaweb.gsfc.nasa.gov/hapi/data`
+- **Cadence:** 1 hour
+- **Selected fields:** `ABS_B1800` (|B|, nT), `BZ_GSM1800` (GSM Bz, nT),
+  `T1800` (proton temperature, K), `N1800` (proton density, cm^-3), and
+  `V1800` (solar-wind speed, km/s)
+- **Timestamp convention:** UTC half-hour midpoint (`HH:30:00`)
+- **Requested period:** 2010-01-01 through 2020-12-31
+- **Retrieval script:** `scripts/02_download_omni.py`
+- **Notes:** NASA HAPI fill values are converted to numeric missing values by the
+  downstream processing step. In this environment, the downloader uses the
+  `--proxy` option because direct CDAWeb connections time out.
 

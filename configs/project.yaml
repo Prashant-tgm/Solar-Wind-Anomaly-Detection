@@ -19,6 +19,8 @@ event_grouping:
   minimum_duration_hours: 1
 
 data:
-  supplied_dst: "hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv"
+  supplied_dst: "data/raw/hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv"
+  omni_raw: "data/raw/omni_hourly_2010_2020.csv"
   processed_dst: "data/processed/dst_cleaned.csv"
+  processed_combined: "data/processed/solar_wind_with_dst.csv"
 
