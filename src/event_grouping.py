@@ -27,7 +27,9 @@ def group_anomalies(
     flagged[timestamp_column] = pd.to_datetime(flagged[timestamp_column], utc=True)
     flagged = flagged.sort_values(timestamp_column)
     gap = flagged[timestamp_column].diff().dt.total_seconds().div(3600)
-    group_id = gap.gt(allowed_gap_hours).cumsum()
+    # Two flagged points one cadence apart have zero missing hours between them.
+    # Bridge at most ``allowed_gap_hours`` intervening unflagged observations.
+    group_id = gap.gt(allowed_gap_hours + 1).cumsum()
     intervals = (
         flagged.assign(_group=group_id)
         .groupby("_group", as_index=False)
