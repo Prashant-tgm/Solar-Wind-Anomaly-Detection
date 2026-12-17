@@ -22,7 +22,7 @@ def isolation_forest_flags(
     """Fit Isolation Forest and return scores/flags aligned to the input."""
     result = frame.copy()
     valid = _complete_rows(result, features)
-    result["isolation_score"] = pd.NA
+    result["isolation_score"] = float("nan")
     result["isolation_flag"] = False
     if valid.any():
         model = Pipeline(
@@ -34,6 +34,7 @@ def isolation_forest_flags(
                         contamination=contamination,
                         random_state=random_state,
                         n_estimators=200,
+                        n_jobs=-1,
                     ),
                 ),
             ]
@@ -41,10 +42,9 @@ def isolation_forest_flags(
         values = result.loc[valid, list(features)]
         model.fit(values)
         estimator = model.named_steps["detector"]
-        result.loc[valid, "isolation_score"] = -estimator.score_samples(model.named_steps["scaler"].transform(values))
-        result.loc[valid, "isolation_flag"] = estimator.predict(
-            model.named_steps["scaler"].transform(values)
-        ) == -1
+        transformed = model.named_steps["scaler"].transform(values)
+        result.loc[valid, "isolation_score"] = -estimator.score_samples(transformed)
+        result.loc[valid, "isolation_flag"] = estimator.predict(transformed) == -1
     return result
 
 
@@ -57,13 +57,14 @@ def lof_flags(
     """Fit Local Outlier Factor and return scores/flags aligned to the input."""
     result = frame.copy()
     valid = _complete_rows(result, features)
-    result["lof_score"] = pd.NA
+    result["lof_score"] = float("nan")
     result["lof_flag"] = False
     if valid.sum() > neighbors:
         values = RobustScaler().fit_transform(result.loc[valid, list(features)])
         detector = LocalOutlierFactor(
             n_neighbors=neighbors,
             contamination=contamination,
+            n_jobs=-1,
         )
         predictions = detector.fit_predict(values)
         result.loc[valid, "lof_score"] = -detector.negative_outlier_factor_
