@@ -1,0 +1,36 @@
+import pandas as pd
+import pytest
+
+from src.solar_wind import standardize_solar_wind
+
+
+def test_standardize_solar_wind():
+    frame = pd.DataFrame(
+        {
+            "Time": ["2010-01-01T00:00:00Z"],
+            "Speed": [400],
+            "Density": [5],
+            "Temperature": [100000],
+            "B": [4],
+            "Bz": [-2],
+        }
+    )
+    result = standardize_solar_wind(
+        frame,
+        {
+            "timestamp": "Time",
+            "vsw": "Speed",
+            "np": "Density",
+            "tp": "Temperature",
+            "b_mag": "B",
+            "bz_gsm": "Bz",
+        },
+    )
+    assert list(result.columns) == ["timestamp", "vsw", "np", "tp", "b_mag", "bz_gsm"]
+    assert result.iloc[0]["vsw"] == 400
+
+
+def test_standardize_requires_all_features():
+    with pytest.raises(ValueError, match="missing canonical fields"):
+        standardize_solar_wind(pd.DataFrame(), {"timestamp": "Time"})
+

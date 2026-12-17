@@ -1,0 +1,24 @@
+study:
+  start: "2010-01-01T00:00:00Z"
+  end: "2020-12-31T23:00:00Z"
+  timezone: "UTC"
+  cadence: "1h"
+
+features:
+  solar_wind:
+    - vsw
+    - np
+    - tp
+    - b_mag
+    - bz_gsm
+  context:
+    - dst
+
+event_grouping:
+  allowed_gap_hours: 1
+  minimum_duration_hours: 1
+
+data:
+  supplied_dst: "hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv"
+  processed_dst: "data/processed/dst_cleaned.csv"
+
