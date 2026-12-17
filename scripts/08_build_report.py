@@ -1,0 +1,156 @@
+"""Build a concise, data-driven Markdown project report."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+TABLES = ROOT / "results" / "tables"
+FIGURES = ROOT / "results" / "figures"
+REPORT = ROOT / "reports" / "final_report.md"
+
+
+def markdown_table(frame: pd.DataFrame, columns: list[str], digits: int = 2) -> str:
+    display = frame[columns].copy()
+    for column in display.select_dtypes(include="number"):
+        display[column] = display[column].map(
+            lambda value: f"{value:.{digits}f}" if pd.notna(value) else ""
+        )
+    headers = list(display.columns)
+    lines = ["| " + " | ".join(headers) + " |", "|" + "|".join(["---"] * len(headers)) + "|"]
+    lines.extend("| " + " | ".join(map(str, row)) + " |" for row in display.itertuples(index=False, name=None))
+    return "\n".join(lines)
+
+
+def main() -> None:
+    stats = pd.read_csv(FIGURES / "eda_summary.csv")
+    quality = pd.read_csv(TABLES / "preprocessing_quality.csv")
+    comparison = pd.read_csv(TABLES / "detector_comparison.csv")
+    physical = pd.read_csv(TABLES / "physical_context_summary.csv")
+    scores = pd.read_csv(TABLES / "detector_scores.csv", parse_dates=["timestamp"])
+
+    coverage_start = scores["timestamp"].min()
+    coverage_end = scores["timestamp"].max()
+    solar_missing = quality.loc[quality["column"].isin(["vsw", "np", "tp", "b_mag", "bz_gsm"])]
+    report = f"""# Solar-Wind Anomaly Detection — Results
+
+## Executive summary
+
+This project analyzes hourly NASA OMNI solar-wind observations and independently
+obtained hourly Dst context. The detector inputs are solar-wind speed, proton
+density, proton temperature, IMF magnitude, and GSM Bz. Dst and the ICME
+catalogue are excluded from the detector feature matrix and used only afterward
+for context and cross-checking.
+
+The processed analysis spans **{coverage_start} to {coverage_end}**. The selected
+point-anomaly baselines identify different populations: the two ML methods each
+flag about 1% of complete feature rows under their configured contamination,
+whereas the transparent statistical methods flag a larger fraction. These are
+candidate unusual observations, not verified solar events.
+
+## Data and processing
+
+- **NASA CDAWeb OMNI:** hourly `OMNI2_H0_MRG1HR`; |B|, GSM Bz, proton temperature,
+  proton number density, and plasma speed.
+- **WDC Kyoto Dst:** independent hourly geomagnetic-context index.
+- **Richardson/Cane ICME catalogue:** 544 intervals in the retrieved source;
+  cross-matching uses temporal interval overlap only.
+- OMNI times are hourly bin midpoints (`HH:30:00`); Dst times are at
+  `HH:29:30`. The nearest-time join records the offset explicitly (maximum
+  observed offset: 0.5 minutes).
+- The Dst dataset starts in November 2010. Solar-wind observations before that
+  remain in the analysis with missing Dst rather than being discarded.
+- OMNI quality fill values become missing values. No interpolation is used for
+  modelling.
+
+### Missingness in the solar-wind/context join
+
+{markdown_table(solar_missing, ["column", "rows", "missing", "missing_percent"])}
+
+## Exploratory statistics
+
+Robustly skewed positive quantities are summarized with median and quantiles;
+the plots include time series, distributions, and Spearman correlations.
+Correlation is descriptive and does not imply causation.
+
+{markdown_table(stats, ["parameter", "count", "median", "1%", "99%", "missing"])}
+
+Figures: `results/figures/time_series_daily.png`,
+`results/figures/distributions.png`, and
+`results/figures/correlation_heatmap.png`.
+
+## Detector comparison
+
+Statistical detectors use per-variable global robust scores, IQR fences, and a
+49-hour rolling median/MAD baseline at a 3.5 score threshold. Multivariate
+models use the same five solar-wind features after robust scaling:
+Isolation Forest (`contamination=0.01`, 200 trees, seed 42) and LOF
+(`n_neighbors=20`, `contamination=0.01`). Candidate intervals merge detections
+with at most one intervening unflagged hourly record.
+
+{markdown_table(comparison, ["detector", "flagged_points", "flagged_percent", "candidate_intervals", "median_interval_hours"])}
+
+The methods have different score distributions and assumptions, so raw counts
+are not a direct accuracy ranking. No complete labelled set of event and
+non-event hours exists; classification accuracy, precision, and recall are
+therefore not claimed. The consensus rule is a screening aid, not a validated
+classifier.
+
+## Catalogue and geomagnetic context
+
+{markdown_table(physical, ["detector", "intervals", "icme_overlaps", "icme_overlap_percent", "intervals_with_dst_le_minus50"])}
+
+An ICME overlap indicates temporal coincidence with the Richardson/Cane
+catalogue, not proof that an anomaly is an ICME. The catalogue does not cover
+all solar-wind structures. Dst <= -50 nT is reported as storm-level context;
+coincidence does not establish that an interval caused the geomagnetic response.
+For individual candidates, consult `catalogue_crossmatch.csv` and
+`dst_association_candidates.csv`.
+
+## Interpretation and limitations
+
+1. Solar wind is non-stationary. Global outlier thresholds can flag regime
+   changes as well as unusual events; rolling baselines are sensitive to window
+   size and local variability.
+2. Contamination in the ML detectors is a modelling setting, not the real
+   fraction of physical events.
+3. Hourly averaging can smooth short-lived shocks.
+4. Dst is an outcome/context index, not a feature in the anomaly models.
+5. Catalogue matches are incomplete evidence. Event attribution requires
+   examination of all parameter signatures, quality information, timing
+   conventions, and (where available) additional catalogues.
+6. This is historical anomaly detection, not a real-time forecasting system.
+
+## Reproduction
+
+Activate the environment and execute, in order:
+
+```powershell
+.\\.venv\\Scripts\\Activate.ps1
+python scripts/03_prepare_dataset.py
+python scripts/04_run_eda.py
+python scripts/05_run_detectors.py
+python scripts/07_interpret_events.py
+python scripts/08_build_report.py
+```
+
+The ICME source can be refreshed with `python scripts/06_download_icme_catalogue.py`.
+The NASA data download script is `scripts/02_download_omni.py`.
+
+## Sources
+
+- NASA CDAWeb HAPI, dataset `OMNI2_H0_MRG1HR`.
+- World Data Center for Geomagnetism, Kyoto, Dst DOI
+  [10.17593/14515-74000](https://doi.org/10.17593/14515-74000).
+- Richardson and Cane near-Earth ICME catalogue, DOI
+  [10.7910/DVN/C2MHTH](https://doi.org/10.7910/DVN/C2MHTH).
+"""
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(report, encoding="utf-8")
+    print(f"Wrote {REPORT}")
+
+
+if __name__ == "__main__":
+    main()
