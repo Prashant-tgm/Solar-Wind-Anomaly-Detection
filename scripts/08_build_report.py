@@ -75,7 +75,7 @@ Robustly skewed positive quantities are summarized with median and quantiles;
 the plots include time series, distributions, and Spearman correlations.
 Correlation is descriptive and does not imply causation.
 
-{markdown_table(stats, ["parameter", "count", "median", "1%", "99%", "missing"])}
+{markdown_table(stats, ["parameter", "count", "50%", "1%", "99%", "missing"])}
 
 Figures: `results/figures/time_series_daily.png`,
 `results/figures/distributions.png`, and
