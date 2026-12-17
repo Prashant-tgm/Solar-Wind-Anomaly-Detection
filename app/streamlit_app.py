@@ -120,7 +120,7 @@ for row, column in enumerate(selected_columns, start=1):
             col=1,
         )
 figure.update_layout(height=max(500, 210 * len(selected_columns)), hovermode="x unified")
-st.plotly_chart(figure, use_container_width=True)
+st.plotly_chart(figure, width="stretch")
 
 st.subheader("Candidate intervals")
 intervals = catalogue.loc[
@@ -146,7 +146,7 @@ columns = [
     ]
     if name in intervals
 ]
-st.dataframe(intervals[columns].sort_values("start"), use_container_width=True, hide_index=True)
+st.dataframe(intervals[columns].sort_values("start"), width="stretch", hide_index=True)
 st.info(
     "Catalogue overlap is supporting evidence only. Dst is shown as geomagnetic context "
     "and was not included in the anomaly-model features."
