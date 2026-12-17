@@ -8,6 +8,23 @@ import pandas as pd
 
 from .config import SOLAR_WIND_FEATURES
 
+OMNI_FILL_VALUES = {
+    "b_mag": 999.9,
+    "bz_gsm": 999.9,
+    "tp": 9999999.0,
+    "np": 999.9,
+    "vsw": 9999.0,
+}
+
+
+def replace_omni_fill_values(frame: pd.DataFrame) -> pd.DataFrame:
+    """Replace documented NASA OMNI numeric fill values with NaN."""
+    result = frame.copy()
+    for column, fill_value in OMNI_FILL_VALUES.items():
+        if column in result:
+            result[column] = result[column].mask(result[column] == fill_value)
+    return result
+
 
 def standardize_solar_wind(
     frame: pd.DataFrame,
@@ -34,6 +51,7 @@ def standardize_solar_wind(
     result["timestamp"] = pd.to_datetime(result["timestamp"], utc=True, errors="coerce")
     for column in SOLAR_WIND_FEATURES:
         result[column] = pd.to_numeric(result[column], errors="coerce")
+    result = replace_omni_fill_values(result)
     result = (
         result.dropna(subset=["timestamp"])
         .drop_duplicates("timestamp")

@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.preprocessing import clean_dst, validate_hourly_cadence
+from src.preprocessing import align_context, clean_dst, validate_hourly_cadence
 
 
 def test_clean_dst_filters_study_window_and_sorts():
@@ -31,4 +31,22 @@ def test_validate_hourly_cadence():
     diagnostics = validate_hourly_cadence(frame)
     assert diagnostics["rows"] == 3
     assert diagnostics["non_one_hour_gaps"] == 1
+
+
+def test_align_context_records_timestamp_offset():
+    solar = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(["2010-01-01T00:30:00Z"], utc=True),
+            "vsw": [400],
+        }
+    )
+    dst = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(["2010-01-01T00:29:30Z"], utc=True),
+            "dst": [-20],
+        }
+    )
+    result = align_context(solar, dst)
+    assert result.iloc[0]["dst"] == -20
+    assert result.iloc[0]["dst_offset_minutes"] == 0.5
 

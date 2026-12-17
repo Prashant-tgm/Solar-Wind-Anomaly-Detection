@@ -49,16 +49,21 @@ def align_context(
 ) -> pd.DataFrame:
     """Join Dst to solar-wind rows using a documented nearest-time tolerance."""
     left = solar_wind.copy()
-    right = dst[["timestamp", "dst"]].copy()
+    right = dst[["timestamp", "dst"]].rename(columns={"timestamp": "dst_timestamp"}).copy()
     left["timestamp"] = pd.to_datetime(left["timestamp"], utc=True)
-    right["timestamp"] = pd.to_datetime(right["timestamp"], utc=True)
+    right["dst_timestamp"] = pd.to_datetime(right["dst_timestamp"], utc=True)
     left = left.sort_values("timestamp")
-    right = right.sort_values("timestamp")
-    return pd.merge_asof(
+    right = right.sort_values("dst_timestamp")
+    result = pd.merge_asof(
         left,
         right,
-        on="timestamp",
+        left_on="timestamp",
+        right_on="dst_timestamp",
         direction="nearest",
         tolerance=pd.Timedelta(tolerance),
     )
+    result["dst_offset_minutes"] = (
+        result["timestamp"] - result["dst_timestamp"]
+    ).dt.total_seconds().abs().div(60)
+    return result
 
