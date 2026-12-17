@@ -30,6 +30,7 @@ def main() -> None:
     comparison = pd.read_csv(TABLES / "detector_comparison.csv")
     physical = pd.read_csv(TABLES / "physical_context_summary.csv")
     sensitivity = pd.read_csv(TABLES / "sensitivity_analysis.csv")
+    cases = pd.read_csv(TABLES / "case_studies.csv")
     scores = pd.read_csv(TABLES / "detector_scores.csv", parse_dates=["timestamp"])
 
     coverage_start = scores["timestamp"].min()
@@ -118,6 +119,17 @@ all solar-wind structures. Dst <= -50 nT is reported as storm-level context;
 coincidence does not establish that an interval caused the geomagnetic response.
 For individual candidates, consult `catalogue_crossmatch.csv` and
 `dst_association_candidates.csv`.
+
+## Candidate case studies for manual review
+
+The following intervals were selected reproducibly to represent different
+detector/context situations. They are review targets, not automatically
+classified solar-wind structures. Case-study plots show all five solar-wind
+parameters and Dst in a window around each interval.
+
+{markdown_table(cases, ["case_id", "case_type", "detector", "start", "end", "duration_hours", "icme_overlap_hours", "dst_min", "screening_evidence"])}
+
+Figures are saved in `results/figures/case_studies/`.
 
 ## Interpretation and limitations
 
