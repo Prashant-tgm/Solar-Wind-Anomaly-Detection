@@ -126,6 +126,23 @@ coincidence does not establish that an interval caused the geomagnetic response.
 For individual candidates, consult `catalogue_crossmatch.csv` and
 `dst_association_candidates.csv`.
 
+## Candidate case studies for manual review
+
+The following intervals were selected reproducibly to represent different
+detector/context situations. They are review targets, not automatically
+classified solar-wind structures. Case-study plots show all five solar-wind
+parameters and Dst in a window around each interval.
+
+| case_id | case_type | detector | start | end | duration_hours | icme_overlap_hours | dst_min | screening_evidence |
+|---|---|---|---|---|---|---|---|---|
+| CS01 | catalogue-matched candidate | detector_consensus_flag | 2012-06-16 20:30:00+00:00 | 2012-06-17 10:30:00+00:00 | 15.00 | 11.50 | -49.00 | overlaps Richardson-Cane ICME interval; sustained high-speed-flow signature; HSS candidate for review; strong southward GSM Bz within interval |
+| CS02 | Dst-associated candidate | detector_consensus_flag | 2015-06-22 18:30:00+00:00 | 2015-06-23 06:30:00+00:00 | 13.00 | 4.50 | -198.00 | overlaps Richardson-Cane ICME interval; sustained high-speed-flow signature; HSS candidate for review; strong southward GSM Bz within interval; storm-level Dst context within interval |
+| CS03 | ML-only candidate | isolation_flag | 2015-12-20 12:30:00+00:00 | 2015-12-21 02:30:00+00:00 | 15.00 | 14.00 | -166.00 | overlaps Richardson-Cane ICME interval; strong southward GSM Bz within interval; storm-level Dst context within interval |
+| CS04 | statistical-only candidate | statistical_flag | 2014-04-05 11:30:00+00:00 | 2014-04-06 14:30:00+00:00 | 28.00 | 16.50 | -15.00 | overlaps Richardson-Cane ICME interval; sustained high-speed-flow signature; HSS candidate for review |
+| CS05 | unresolved consensus candidate | detector_consensus_flag | 2010-01-04 09:30:00+00:00 | 2010-01-04 14:30:00+00:00 | 6.00 | 0.00 |  | unclassified candidate; inspect parameter evolution and data quality |
+
+Figures are saved in `results/figures/case_studies/`.
+
 ## Interpretation and limitations
 
 1. Solar wind is non-stationary. Global outlier thresholds can flag regime
