@@ -28,7 +28,6 @@ def main() -> None:
     dst_raw, _ = read_hapi_csv(dst_path, value_name="dst")
     dst = clean_dst(dst_raw)
     combined = align_context(solar, dst)
-    combined = combined.loc[combined["dst"].notna()].reset_index(drop=True)
 
     model_ready = combined[["timestamp", *SOLAR_WIND_FEATURES]].dropna().reset_index(drop=True)
     write_frame(solar, PROCESSED_DIR / "solar_wind_cleaned.csv")
