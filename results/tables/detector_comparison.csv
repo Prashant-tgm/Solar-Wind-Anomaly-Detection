@@ -1,0 +1,8 @@
+detector,flagged_points,flagged_percent,candidate_intervals,median_interval_hours
+statistical_flag,10844,11.246512689144481,2946,2.0
+robust_any_flag,12052,12.499351800956223,1680,4.0
+iqr_any_flag,16160,16.759834475892184,2121,3.0
+isolation_flag,957,0.9925223758309911,235,3.0
+lof_flag,957,0.9925223758309911,533,1.0
+detector_union_flag,11651,12.083467294469047,3201,2.0
+detector_consensus_flag,968,1.0039306790014624,339,2.0
