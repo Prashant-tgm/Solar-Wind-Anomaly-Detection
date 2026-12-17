@@ -29,6 +29,7 @@ def main() -> None:
     quality = pd.read_csv(TABLES / "preprocessing_quality.csv")
     comparison = pd.read_csv(TABLES / "detector_comparison.csv")
     physical = pd.read_csv(TABLES / "physical_context_summary.csv")
+    sensitivity = pd.read_csv(TABLES / "sensitivity_analysis.csv")
     scores = pd.read_csv(TABLES / "detector_scores.csv", parse_dates=["timestamp"])
 
     coverage_start = scores["timestamp"].min()
@@ -98,6 +99,15 @@ non-event hours exists; classification accuracy, precision, and recall are
 therefore not claimed. The consensus rule is a screening aid, not a validated
 classifier.
 
+### Sensitivity to settings
+
+These experiments vary statistical score thresholds and the tail percentage
+used for the ML score ranking. They show how candidate counts depend on
+analysis choices; they do not select a "best" setting in the absence of
+independent labels.
+
+{markdown_table(sensitivity, ["method", "setting", "flagged_points", "candidate_intervals", "median_interval_hours"])}
+
 ## Catalogue and geomagnetic context
 
 {markdown_table(physical, ["detector", "intervals", "icme_overlaps", "icme_overlap_percent", "intervals_with_dst_le_minus50"])}
@@ -133,6 +143,7 @@ python scripts/03_prepare_dataset.py
 python scripts/04_run_eda.py
 python scripts/05_run_detectors.py
 python scripts/07_interpret_events.py
+python scripts/09_sensitivity_analysis.py
 python scripts/08_build_report.py
 ```
 
