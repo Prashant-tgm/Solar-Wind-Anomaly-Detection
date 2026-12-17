@@ -91,7 +91,11 @@ def main() -> None:
                 "dst_geoeffective_context": (
                     "storm-level Dst context (<= -50 nT)"
                     if pd.notna(anomaly.dst_min) and anomaly.dst_min <= -50
-                    else "no storm-level Dst in interval"
+                    else (
+                        "Dst unavailable for interval"
+                        if pd.isna(anomaly.dst_min)
+                        else "no storm-level Dst in interval"
+                    )
                 ),
             }
         )
