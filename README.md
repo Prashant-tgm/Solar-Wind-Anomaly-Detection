@@ -54,12 +54,25 @@ Acquire or refresh NASA OMNI data:
 ```bash
 python scripts/02_download_omni.py --proxy
 python scripts/03_prepare_dataset.py
+python scripts/04_run_eda.py
+python scripts/05_run_detectors.py
+python scripts/06_download_icme_catalogue.py
+python scripts/07_interpret_events.py
+python scripts/09_sensitivity_analysis.py
+python scripts/10_plot_comparison.py
+python scripts/08_build_report.py
 ```
 
 Run tests:
 
 ```bash
 pytest
+```
+
+Launch the optional dashboard after running the processing and detector steps:
+
+```bash
+streamlit run app/streamlit_app.py
 ```
 
 ## Planned workflow
