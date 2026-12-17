@@ -27,3 +27,22 @@ def test_group_anomalies_merges_allowed_gap():
     assert len(intervals) == 1
     assert intervals.iloc[0]["duration_hours"] == 3
 
+
+def test_group_anomalies_bridges_one_unflagged_hour():
+    frame = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(
+                [
+                    "2010-01-01T00:00:00Z",
+                    "2010-01-01T02:00:00Z",
+                ],
+                utc=True,
+            ),
+            "flag": [True, True],
+        }
+    )
+    intervals = group_anomalies(frame, "flag", allowed_gap_hours=1)
+    assert len(intervals) == 1
+    assert intervals.iloc[0]["duration_hours"] == 3
+    assert intervals.iloc[0]["points"] == 2
+
