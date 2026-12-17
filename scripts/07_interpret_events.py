@@ -40,6 +40,17 @@ def main() -> None:
             1.0,
             (anomaly.end - anomaly.start).total_seconds() / 3600 + 1,
         )
+        evidence = []
+        if best_match is not None:
+            evidence.append("overlaps Richardson-Cane ICME interval")
+        if pd.notna(anomaly.vsw_max) and anomaly.vsw_max >= 500 and anomaly.duration_hours >= 12:
+            evidence.append("sustained high-speed-flow signature; HSS candidate for review")
+        if pd.notna(anomaly.bz_gsm_min) and anomaly.bz_gsm_min <= -10:
+            evidence.append("strong southward GSM Bz within interval")
+        if pd.notna(anomaly.dst_min) and anomaly.dst_min <= -50:
+            evidence.append("storm-level Dst context within interval")
+        if not evidence:
+            evidence.append("unclassified candidate; inspect parameter evolution and data quality")
         matches.append(
             {
                 "detector": anomaly.detector,
@@ -54,8 +65,14 @@ def main() -> None:
                 "icme_end": best_match.icme_end if best_match else pd.NaT,
                 "icme_quality": best_match.quality if best_match else "",
                 "icme_maximum_speed_km_s": best_match.maximum_speed_km_s if best_match else pd.NA,
+                "vsw_max": anomaly.vsw_max,
+                "np_max": anomaly.np_max,
+                "tp_max": anomaly.tp_max,
+                "b_mag_max": anomaly.b_mag_max,
+                "bz_gsm_min": anomaly.bz_gsm_min,
                 "dst_min": anomaly.dst_min,
                 "dst_mean": anomaly.dst_mean,
+                "screening_evidence": "; ".join(evidence),
                 "dst_geoeffective_context": (
                     "storm-level Dst context (<= -50 nT)"
                     if pd.notna(anomaly.dst_min) and anomaly.dst_min <= -50
