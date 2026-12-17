@@ -108,11 +108,17 @@ def main() -> None:
         .agg(
             intervals=("event_id", "count"),
             icme_overlaps=("overlapping_icme", "sum"),
-            median_icme_overlap_fraction=("candidate_overlap_fraction", "median"),
             intervals_with_dst_le_minus50=("dst_geoeffective_context", lambda values: values.str.startswith("storm-level").sum()),
         )
     )
     summary["icme_overlap_percent"] = summary["icme_overlaps"] / summary["intervals"] * 100
+    matched_medians = (
+        crossmatch.loc[crossmatch["overlapping_icme"]]
+        .groupby("detector")["candidate_overlap_fraction"]
+        .median()
+        .rename("median_overlap_fraction_when_matched")
+    )
+    summary = summary.join(matched_medians, on="detector")
     summary.to_csv(OUTPUT / "physical_context_summary.csv", index=False)
 
     dst_only = crossmatch.loc[
