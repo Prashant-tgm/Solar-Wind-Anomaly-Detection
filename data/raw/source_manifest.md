@@ -26,7 +26,12 @@
 - **Timestamp convention:** UTC half-hour midpoint (`HH:30:00`)
 - **Requested period:** 2010-01-01 through 2020-12-31
 - **Retrieval script:** `scripts/02_download_omni.py`
-- **Notes:** NASA HAPI fill values are converted to numeric missing values by the
-  downstream processing step. In this environment, the downloader uses the
-  `--proxy` option because direct CDAWeb connections time out.
+- **Retrieved rows:** 96,421
+- **Retrieved coverage:** 2010-01-01 00:30 UTC through 2020-12-31 22:30 UTC
+- **Retrieval date:** 2026-12-17
+- **Notes:** NASA HAPI fill values are converted to numeric missing values by
+  the downstream processing step. In this environment, the downloader uses the
+  `--proxy` option because direct CDAWeb connections time out. The raw download
+  is excluded from Git because source data files are large; the script is the
+  reproducible acquisition record.
 

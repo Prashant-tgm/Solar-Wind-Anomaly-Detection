@@ -5,15 +5,15 @@ Analysis project for identifying unusual solar-wind conditions during
 
 ## Current data status
 
-The workspace currently contains the supplied hourly Dst file at the project
-root:
+The project now contains two independently sourced datasets:
 
-`hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv`
+- NASA CDAWeb OMNI hourly solar-wind data in
+  `data/raw/omni_hourly_2010_2020.csv`
+- World Data Center for Geomagnetism, Kyoto hourly Dst data in
+  `data/raw/hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv`
 
-Solar-wind measurements are not yet present. The pipeline is structured so that
-NASA OMNI hourly data can be added later without changing the detector code.
-Dst is treated as context and is deliberately excluded from the anomaly-model
-feature matrix.
+The processed 2010–2020 overlap is written to `data/processed/`. Dst is treated
+as context and is deliberately excluded from the anomaly-model feature matrix.
 
 ## Project structure
 
@@ -47,6 +47,13 @@ Run the initial Dst validation:
 
 ```bash
 python scripts/01_validate_dst.py
+```
+
+Acquire or refresh NASA OMNI data:
+
+```bash
+python scripts/02_download_omni.py --proxy
+python scripts/03_prepare_dataset.py
 ```
 
 Run tests:
