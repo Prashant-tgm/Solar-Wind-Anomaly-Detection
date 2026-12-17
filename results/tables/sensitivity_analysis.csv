@@ -1,0 +1,15 @@
+method,setting,flagged_points,flagged_percent,candidate_intervals,median_interval_hours
+global_robust_score,abs(score)>=3.0,16967,17.596789081216745,2016,4.0
+rolling_median_MAD,abs(score)>=3.0,15335,15.904211738106843,4075,2.0
+global_robust_score,abs(score)>=3.5,12052,12.499351800956223,1680,4.0
+rolling_median_MAD,abs(score)>=3.5,10844,11.246512689144481,2946,2.0
+global_robust_score,abs(score)>=4.0,8688,9.010485267732134,1403,3.0
+rolling_median_MAD,abs(score)>=4.0,8179,8.482591966480332,2284,2.0
+global_robust_score,abs(score)>=5.0,4984,5.1689984546934795,935,3.0
+rolling_median_MAD,abs(score)>=5.0,4888,5.069435081569368,1405,2.0
+IsolationForest,top_0.500%_score,479,0.49677974715051704,135,3.0
+IsolationForest,top_1.000%_score,957,0.9925223758309911,235,3.0
+IsolationForest,top_2.000%_score,1914,1.9850447516619822,384,3.0
+LOF,top_0.500%_score,479,0.49677974715051704,280,1.0
+LOF,top_1.000%_score,957,0.9925223758309911,533,1.0
+LOF,top_2.000%_score,1914,1.9850447516619822,1003,1.0
