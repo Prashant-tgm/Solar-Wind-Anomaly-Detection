@@ -18,6 +18,12 @@
   `9999999` for temperature, `99999` for Dst).
 - **Retrieval script:** `scripts/02_download_omni.py`
 - **Raw output:** `data/raw/omni2_hourly_2010_2020.csv`
+- **Retrieved rows:** 96,421 across the requested period
+- **Observed timestamps:** 2010-01-01 00:30 UTC through 2020-12-31 22:30 UTC
+- **Dst completeness in the response:** all 96,421 returned records have a
+  numeric Dst value; the hourly grid audit accounts for the source's omitted
+  edge-hour records and does not interpolate them.
+- **Retrieval date:** 2026-12-18
 - **Notes:** The environment requires `--proxy` because direct access to NASA
   endpoints may time out. Dst is used only as independent context after
   detection, never as a model feature. Some HAPI metadata text describes gaps
