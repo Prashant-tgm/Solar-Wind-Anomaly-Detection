@@ -11,23 +11,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.config import PROCESSED_DIR, RESULTS_DIR, SOLAR_WIND_FEATURES  # noqa: E402
-from src.io import read_hapi_csv, write_frame  # noqa: E402
-from src.preprocessing import align_context, clean_dst, validate_hourly_cadence  # noqa: E402
+from src.io import write_frame  # noqa: E402
+from src.preprocessing import validate_hourly_cadence  # noqa: E402
 from src.quality import missingness_report  # noqa: E402
 from src.solar_wind import standardize_solar_wind  # noqa: E402
 
 
 def main() -> None:
-    solar_path = ROOT / "data" / "raw" / "omni_hourly_2010_2020.csv"
-    dst_path = ROOT / "data" / "raw" / "hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv"
+    source_path = ROOT / "data" / "raw" / "omni2_hourly_2010_2020.csv"
 
-    solar_raw = pd.read_csv(solar_path)
-    identity_map = {column: column for column in ["timestamp", *SOLAR_WIND_FEATURES]}
-    solar = standardize_solar_wind(solar_raw, identity_map)
-
-    dst_raw, _ = read_hapi_csv(dst_path, value_name="dst")
-    dst = clean_dst(dst_raw)
-    combined = align_context(solar, dst)
+    raw = pd.read_csv(source_path)
+    column_map = {column: column for column in ["timestamp", *SOLAR_WIND_FEATURES, "dst"]}
+    combined = standardize_solar_wind(raw, column_map)
+    solar = combined[["timestamp", *SOLAR_WIND_FEATURES]].copy()
 
     model_ready = combined[["timestamp", *SOLAR_WIND_FEATURES]].dropna().reset_index(drop=True)
     write_frame(solar, PROCESSED_DIR / "solar_wind_cleaned.csv")
@@ -37,10 +33,10 @@ def main() -> None:
     quality = missingness_report(combined)
     quality.to_csv(RESULTS_DIR / "tables" / "preprocessing_quality.csv", index=False)
     print(f"Solar-wind rows: {len(solar):,}")
-    print(f"Aligned rows with Dst: {len(combined):,}")
+    print(f"OMNI2 rows with embedded Dst: {combined['dst'].notna().sum():,}")
     print(f"Complete model rows: {len(model_ready):,}")
     print(f"Solar cadence: {validate_hourly_cadence(solar)}")
-    print(f"Maximum Dst offset: {combined['dst_offset_minutes'].max():.2f} minutes")
+    print(f"Dst coverage: {combined['dst'].notna().mean():.1%}")
 
 
 if __name__ == "__main__":
