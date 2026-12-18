@@ -1,0 +1,6 @@
+detector,flagged_hours,flagged_percent,candidate_intervals
+statistical_flag,10844,11.246512689144481,2946
+isolation_flag,957,0.9925223758309911,235
+lof_flag,957,0.9925223758309911,533
+detector_union_flag,11651,12.083467294469047,3201
+detector_consensus_flag,968,1.0039306790014624,339

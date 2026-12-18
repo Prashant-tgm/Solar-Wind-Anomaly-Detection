@@ -1,0 +1,8 @@
+detector,intervals,icme_overlaps,intervals_with_dst_le_minus50,icme_overlap_percent,median_overlap_fraction_when_matched
+detector_consensus_flag,339,47,85,13.864306784660767,0.5
+detector_union_flag,3201,169,206,5.279600124960949,0.5
+iqr_any_flag,2121,167,218,7.873644507307874,0.6111111111111112
+isolation_flag,235,53,81,22.5531914893617,0.5625
+lof_flag,533,43,67,8.067542213883677,0.6428571428571429
+robust_any_flag,1680,152,207,9.047619047619047,0.5089285714285714
+statistical_flag,2946,136,174,4.61642905634759,0.5
