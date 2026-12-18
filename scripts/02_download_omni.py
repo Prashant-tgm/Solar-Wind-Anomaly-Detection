@@ -18,7 +18,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 NASA_HAPI = "https://cdaweb.gsfc.nasa.gov/hapi/data"
 JINA_PROXY = "https://r.jina.ai/http://cdaweb.gsfc.nasa.gov/hapi/data"
-OUTPUT_COLUMNS = ["timestamp", "b_mag", "bz_gsm", "tp", "np", "vsw"]
+OUTPUT_COLUMNS = ["timestamp", "b_mag", "bz_gsm", "tp", "np", "vsw", "dst"]
 
 
 def fetch_year(
@@ -34,7 +34,7 @@ def fetch_year(
         "id": "OMNI2_H0_MRG1HR",
         "time.min": start,
         "time.max": end,
-        "parameters": "Time,ABS_B1800,BZ_GSM1800,T1800,N1800,V1800",
+        "parameters": "Time,ABS_B1800,BZ_GSM1800,T1800,N1800,V1800,DST1800",
         "format": "csv",
     }
     endpoint = JINA_PROXY if use_proxy else NASA_HAPI
@@ -78,12 +78,12 @@ def main() -> None:
     parser.add_argument(
         "--cache-dir",
         type=Path,
-        default=ROOT / "data" / "raw" / "omni_yearly",
+        default=ROOT / "data" / "raw" / "omni_yearly_with_dst",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "data" / "raw" / "omni_hourly_2010_2020.csv",
+        default=ROOT / "data" / "raw" / "omni2_hourly_2010_2020.csv",
     )
     args = parser.parse_args()
 
