@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "solar_wind_processed.csv"
 SCORES_PATH = ROOT / "results" / "tables" / "detector_scores.csv"
 CATALOGUE_PATH = ROOT / "results" / "tables" / "anomaly_catalogue.csv"
+COMPARISON_PATH = ROOT / "results" / "tables" / "detector_comparison.csv"
+CASES_PATH = ROOT / "results" / "tables" / "case_studies.csv"
 
 FEATURES = {
     "vsw": "Solar-wind speed (km/s)",
@@ -36,19 +38,21 @@ def load_data():
     observations = pd.read_csv(DATA_PATH, parse_dates=["timestamp"])
     scores = pd.read_csv(SCORES_PATH, parse_dates=["timestamp"])
     catalogue = pd.read_csv(CATALOGUE_PATH, parse_dates=["start", "end"])
-    return observations, scores, catalogue
+    comparison = pd.read_csv(COMPARISON_PATH)
+    cases = pd.read_csv(CASES_PATH, parse_dates=["start", "end"])
+    return observations, scores, catalogue, comparison, cases
 
 
 st.set_page_config(page_title="Solar-Wind Anomaly Explorer", layout="wide")
 st.title("Solar-Wind Anomaly Explorer")
 st.caption("Historical anomaly candidates, not event diagnoses or forecasts.")
 
-required = [DATA_PATH, SCORES_PATH, CATALOGUE_PATH]
+required = [DATA_PATH, SCORES_PATH, CATALOGUE_PATH, COMPARISON_PATH, CASES_PATH]
 if not all(path.exists() for path in required):
     st.error("Required processed data and results are included in the submission bundle.")
     st.stop()
 
-observations, scores, catalogue = load_data()
+observations, scores, catalogue, comparison, cases = load_data()
 available_detectors = [column for column in FLAG_COLUMNS if column in scores]
 detector = st.sidebar.selectbox("Detection view", available_detectors, index=4)
 start_min = observations["timestamp"].min().date()
@@ -151,3 +155,75 @@ st.info(
     "Catalogue overlap is supporting evidence only. Dst is shown as geomagnetic context "
     "and was not included in the anomaly-model features."
 )
+
+st.divider()
+overview_tab, comparison_tab, cases_tab = st.tabs(
+    ["Project overview", "Detector comparison", "Selected case studies"]
+)
+
+with overview_tab:
+    st.subheader("Dataset and analysis summary")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Study period", "2010–2020")
+    c2.metric("Hourly observations", f"{len(observations):,}")
+    c3.metric("Dst coverage", f"{100 * observations['dst'].notna().mean():.1f}%")
+    c4.metric("Candidate intervals", f"{len(catalogue):,}")
+    st.write(
+        "The detector features are solar-wind speed, proton density, proton "
+        "temperature, |B|, and GSM Bz. Dst is from the same OMNI2 dataset and is "
+        "used only as geomagnetic context."
+    )
+    st.caption(
+        "Anomaly flags are screening candidates. The catalogue is incomplete, "
+        "and coincidence does not establish event attribution or causality."
+    )
+
+with comparison_tab:
+    st.subheader("Statistical vs. machine-learning methods")
+    family_filter = st.selectbox("Detector family", ["All methods", "Statistical", "Machine learning"])
+    shown = comparison.copy()
+    if family_filter == "Statistical":
+        shown = shown[shown["detector"].str.contains("stat|robust|iqr", case=False, regex=True)]
+    elif family_filter == "Machine learning":
+        shown = shown[shown["detector"].str.contains("isolation|lof", case=False, regex=True)]
+    metric_cols = [
+        column for column in
+        ["detector", "flagged_points", "flagged_percent", "candidate_intervals", "median_interval_hours"]
+        if column in shown
+    ]
+    st.dataframe(
+        shown[metric_cols].rename(
+            columns={
+                "detector": "Method",
+                "flagged_points": "Flagged hours",
+                "flagged_percent": "Flag rate (%)",
+                "candidate_intervals": "Intervals",
+                "median_interval_hours": "Median duration (h)",
+            }
+        ),
+        width="stretch",
+        hide_index=True,
+    )
+    st.caption(
+        "Flag counts are not an accuracy ranking: methods use different assumptions, "
+        "and no complete independently labelled event set is available."
+    )
+
+with cases_tab:
+    st.subheader("Selected intervals for manual review")
+    if cases.empty:
+        st.info("No selected case studies are available.")
+    else:
+        case_id = st.selectbox("Case study", cases["case_id"].tolist())
+        case = cases.loc[cases["case_id"] == case_id].iloc[0]
+        st.markdown(f"**{case['case_type']}** · {case['start']} to {case['end']}")
+        left, middle, right = st.columns(3)
+        left.metric("Duration", f"{case['duration_hours']:.0f} h")
+        middle.metric("Minimum Dst", f"{case['dst_min']:.0f} nT")
+        right.metric("ICME catalogue overlap", "Yes" if case["overlapping_icme"] else "No")
+        st.write(case["screening_evidence"])
+        case_figure = ROOT / "results" / "figures" / "case_studies" / f"{case_id}.png"
+        if case_figure.exists():
+            st.image(str(case_figure), caption=f"{case_id}: context around the candidate interval")
+        else:
+            st.warning(f"Case-study plot not found: {case_figure.name}")
