@@ -55,6 +55,33 @@ def test_standardize_converts_omni_fill_values():
     assert pd.isna(result.iloc[0]["vsw"])
 
 
+def test_standardize_preserves_embedded_dst_context():
+    frame = pd.DataFrame(
+        {
+            "Time": ["2010-11-01T00:30:00Z"],
+            "Speed": [400],
+            "Density": [5],
+            "Temperature": [100000],
+            "B": [4],
+            "Bz": [-2],
+            "Dst": [-35],
+        }
+    )
+    result = standardize_solar_wind(
+        frame,
+        {
+            "timestamp": "Time",
+            "vsw": "Speed",
+            "np": "Density",
+            "tp": "Temperature",
+            "b_mag": "B",
+            "bz_gsm": "Bz",
+            "dst": "Dst",
+        },
+    )
+    assert result.iloc[0]["dst"] == -35
+
+
 def test_standardize_requires_all_features():
     with pytest.raises(ValueError, match="missing canonical fields"):
         standardize_solar_wind(pd.DataFrame(), {"timestamp": "Time"})
