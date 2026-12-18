@@ -14,6 +14,7 @@ OMNI_FILL_VALUES = {
     "tp": 9999999.0,
     "np": 999.9,
     "vsw": 9999.0,
+    "dst": 99999.0,
 }
 
 
@@ -49,7 +50,10 @@ def standardize_solar_wind(
         columns={source: canonical for canonical, source in column_map.items()}
     )
     result["timestamp"] = pd.to_datetime(result["timestamp"], utc=True, errors="coerce")
-    for column in SOLAR_WIND_FEATURES:
+    numeric_columns = list(SOLAR_WIND_FEATURES)
+    if "dst" in result:
+        numeric_columns.append("dst")
+    for column in numeric_columns:
         result[column] = pd.to_numeric(result[column], errors="coerce")
     result = replace_omni_fill_values(result)
     result = (
