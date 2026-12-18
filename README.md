@@ -5,15 +5,14 @@ Analysis project for identifying unusual solar-wind conditions during
 
 ## Current data status
 
-The project now contains two independently sourced datasets:
+The project uses one measurement dataset:
 
-- NASA CDAWeb OMNI hourly solar-wind data in
-  `data/raw/omni_hourly_2010_2020.csv`
-- World Data Center for Geomagnetism, Kyoto hourly Dst data in
-  `data/raw/hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv`
+- NASA CDAWeb OMNI2 hourly data, including the five solar-wind variables and
+  embedded Dst, in `data/raw/omni2_hourly_2010_2020.csv`.
 
-The processed 2010–2020 overlap is written to `data/processed/`. Dst is treated
-as context and is deliberately excluded from the anomaly-model feature matrix.
+Dst comes from the same OMNI2 dataset and is used only as geomagnetic context,
+never as an anomaly-model feature. The Richardson/Cane catalogue is an optional
+event-reference dataset used only after detection.
 
 ## Project structure
 
@@ -41,12 +40,6 @@ python -m venv .venv
 # Windows PowerShell:
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-Run the initial Dst validation:
-
-```bash
-python scripts/01_validate_dst.py
 ```
 
 Acquire or refresh NASA OMNI data:
@@ -77,10 +70,8 @@ streamlit run app/streamlit_app.py
 
 ## Planned workflow
 
-1. Acquire and verify hourly OMNI solar-wind variables: Vsw, Np, Tp, |B| and
-   GSM Bz.
-2. Clean and align solar-wind data with Dst using documented UTC timestamp
-   conventions.
+1. Acquire and verify hourly OMNI2 solar-wind variables and embedded Dst.
+2. Clean the single OMNI2 time series; keep Dst out of detector features.
 3. Perform exploratory data analysis.
 4. Run statistical and unsupervised ML anomaly detectors.
 5. Group point detections into candidate intervals.
