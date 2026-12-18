@@ -35,13 +35,14 @@ def main() -> None:
 
     coverage_start = scores["timestamp"].min()
     coverage_end = scores["timestamp"].max()
-    solar_missing = quality.loc[quality["column"].isin(["vsw", "np", "tp", "b_mag", "bz_gsm"])]
+    measurement_columns = ["vsw", "np", "tp", "b_mag", "bz_gsm", "dst"]
+    solar_missing = quality.loc[quality["column"].isin(measurement_columns)]
     report = f"""# Solar-Wind Anomaly Detection — Results
 
 ## Executive summary
 
-This project analyzes hourly NASA OMNI solar-wind observations and independently
-obtained hourly Dst context. The detector inputs are solar-wind speed, proton
+This project analyzes one hourly NASA OMNI2 dataset containing both solar-wind
+observations and embedded Dst. The detector inputs are solar-wind speed, proton
 density, proton temperature, IMF magnitude, and GSM Bz. Dst and the ICME
 catalogue are excluded from the detector feature matrix and used only afterward
 for context and cross-checking.
@@ -54,20 +55,19 @@ candidate unusual observations, not verified solar events.
 
 ## Data and processing
 
-- **NASA CDAWeb OMNI:** hourly `OMNI2_H0_MRG1HR`; |B|, GSM Bz, proton temperature,
-  proton number density, and plasma speed.
-- **WDC Kyoto Dst:** independent hourly geomagnetic-context index.
+- **NASA CDAWeb OMNI2:** hourly `OMNI2_H0_MRG1HR`; |B|, GSM Bz, proton
+  temperature, proton number density, plasma speed, and embedded `DST1800`.
 - **Richardson/Cane ICME catalogue:** 544 intervals in the retrieved source;
   cross-matching uses temporal interval overlap only.
-- OMNI times are hourly bin midpoints (`HH:30:00`); Dst times are at
-  `HH:29:30`. The nearest-time join records the offset explicitly (maximum
-  observed offset: 0.5 minutes).
-- The Dst dataset starts in November 2010. Solar-wind observations before that
-  remain in the analysis with missing Dst rather than being discarded.
+- All OMNI2 variables share hourly UTC bin-midpoint timestamps (`HH:30:00`); no
+  separate Dst dataset or time join is used.
+- The OMNI HAPI metadata description of Dst coverage appears stale; retrieved
+  values cover the selected period. Missingness is measured from the actual
+  downloaded file and omitted hourly grid records remain missing.
 - OMNI quality fill values become missing values. No interpolation is used for
   modelling.
 
-### Missingness in the solar-wind/context join
+### Missingness in the single OMNI2 dataset
 
 {markdown_table(solar_missing, ["column", "rows", "missing", "missing_percent"])}
 
@@ -165,8 +165,8 @@ The NASA data download script is `scripts/02_download_omni.py`.
 ## Sources
 
 - NASA CDAWeb HAPI, dataset `OMNI2_H0_MRG1HR`.
-- World Data Center for Geomagnetism, Kyoto, Dst DOI
-  [10.17593/14515-74000](https://doi.org/10.17593/14515-74000).
+- OMNI2 `DST1800` is the Dst parameter carried within the NASA dataset; it is
+  used as context only.
 - Richardson and Cane near-Earth ICME catalogue, DOI
   [10.7910/DVN/C2MHTH](https://doi.org/10.7910/DVN/C2MHTH).
 """
