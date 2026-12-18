@@ -80,7 +80,7 @@ right.metric("Flag rate", f"{100 * len(flagged) / max(1, len(score_view)):.2f}%"
 selected_columns = st.multiselect(
     "Time-series parameters",
     list(FEATURES),
-    default=["vsw", "b_mag", "bz_gsm", "dst"],
+    default=["vsw", "np", "b_mag", "dst"],
     format_func=lambda key: FEATURES[key],
 )
 
@@ -150,7 +150,26 @@ columns = [
     ]
     if name in intervals
 ]
-st.dataframe(intervals[columns].sort_values("start"), width="stretch", hide_index=True)
+interval_view = intervals[columns].sort_values("start").rename(
+    columns={
+        "start": "Start time (UTC)",
+        "end": "End time (UTC)",
+        "duration_hours": "Duration (h)",
+        "points": "Anomalous observations",
+        "detector_agreement": "Detector agreement",
+        "dst_min": "Minimum Dst (nT)",
+        "vsw_max": "Maximum speed (km/s)",
+        "np_max": "Maximum density (cm^-3)",
+        "tp_max": "Maximum temperature (K)",
+        "b_mag_max": "Maximum |B| (nT)",
+        "bz_gsm_min": "Minimum GSM Bz (nT)",
+    }
+)
+st.dataframe(interval_view, width="stretch", hide_index=True)
+st.caption(
+    "The interval summary includes start and end times in UTC, duration, detector "
+    "agreement, solar-wind extremes, and minimum Dst."
+)
 st.info(
     "Catalogue overlap is supporting evidence only. Dst is shown as geomagnetic context "
     "and was not included in the anomaly-model features."
@@ -182,10 +201,60 @@ with comparison_tab:
     st.subheader("Statistical vs. machine-learning methods")
     family_filter = st.selectbox("Detector family", ["All methods", "Statistical", "Machine learning"])
     shown = comparison.copy()
+    shown["family"] = shown["detector"].map(
+        lambda name: (
+            "Machine learning"
+            if any(token in name.lower() for token in ["isolation", "lof"])
+            else "Statistical"
+            if any(token in name.lower() for token in ["statistical", "robust", "iqr"])
+            else "Combined"
+        )
+    )
     if family_filter == "Statistical":
-        shown = shown[shown["detector"].str.contains("stat|robust|iqr", case=False, regex=True)]
+        shown = shown[shown["family"] == "Statistical"]
     elif family_filter == "Machine learning":
-        shown = shown[shown["detector"].str.contains("isolation|lof", case=False, regex=True)]
+        shown = shown[shown["family"] == "Machine learning"]
+    chart_left, chart_right = st.columns(2)
+    with chart_left:
+        st.caption("Flagged observations (%)")
+        rate_chart = go.Figure()
+        for family, group in shown.groupby("family"):
+            rate_chart.add_trace(
+                go.Bar(
+                    x=group["detector"],
+                    y=group["flagged_percent"],
+                    name=family,
+                    hovertemplate="%{x}<br>%{y:.2f}% flagged<extra></extra>",
+                )
+            )
+        rate_chart.update_layout(
+            barmode="group",
+            xaxis_title="Detection method",
+            yaxis_title="Flagged observations (%)",
+            height=360,
+            margin={"b": 110},
+        )
+        st.plotly_chart(rate_chart, width="stretch")
+    with chart_right:
+        st.caption("Continuous candidate intervals")
+        interval_chart = go.Figure()
+        for family, group in shown.groupby("family"):
+            interval_chart.add_trace(
+                go.Bar(
+                    x=group["detector"],
+                    y=group["candidate_intervals"],
+                    name=family,
+                    hovertemplate="%{x}<br>%{y} intervals<extra></extra>",
+                )
+            )
+        interval_chart.update_layout(
+            barmode="group",
+            xaxis_title="Detection method",
+            yaxis_title="Candidate intervals",
+            height=360,
+            margin={"b": 110},
+        )
+        st.plotly_chart(interval_chart, width="stretch")
     metric_cols = [
         column for column in
         ["detector", "flagged_points", "flagged_percent", "candidate_intervals", "median_interval_hours"]

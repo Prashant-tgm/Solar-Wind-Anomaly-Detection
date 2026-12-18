@@ -25,4 +25,4 @@ Install `streamlit` and `plotly`, then run from this directory:
 streamlit run visualization/streamlit_app.py
 ```
 
-This displays selected solar-wind parameters and Dst with detector flags, and lets a reviewer filter the date interval and detection method. Candidate intervals are screening outputs, not physical diagnoses or forecasts.
+This displays solar-wind speed, proton density, magnetic-field strength, and Dst (selected by default), with anomalous observations highlighted. It includes statistical/ML method comparisons, continuous-interval tables with UTC start and end times, and selected case-study plots. Candidate intervals are screening outputs, not physical diagnoses or forecasts.
