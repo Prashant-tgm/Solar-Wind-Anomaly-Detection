@@ -2,8 +2,8 @@
 
 ## Executive summary
 
-This project analyzes hourly NASA OMNI solar-wind observations and independently
-obtained hourly Dst context. The detector inputs are solar-wind speed, proton
+This project analyzes one hourly NASA OMNI2 dataset containing both solar-wind
+observations and embedded Dst. The detector inputs are solar-wind speed, proton
 density, proton temperature, IMF magnitude, and GSM Bz. Dst and the ICME
 catalogue are excluded from the detector feature matrix and used only afterward
 for context and cross-checking.
@@ -16,20 +16,19 @@ candidate unusual observations, not verified solar events.
 
 ## Data and processing
 
-- **NASA CDAWeb OMNI:** hourly `OMNI2_H0_MRG1HR`; |B|, GSM Bz, proton temperature,
-  proton number density, and plasma speed.
-- **WDC Kyoto Dst:** independent hourly geomagnetic-context index.
+- **NASA CDAWeb OMNI2:** hourly `OMNI2_H0_MRG1HR`; |B|, GSM Bz, proton
+  temperature, proton number density, plasma speed, and embedded `DST1800`.
 - **Richardson/Cane ICME catalogue:** 544 intervals in the retrieved source;
   cross-matching uses temporal interval overlap only.
-- OMNI times are hourly bin midpoints (`HH:30:00`); Dst times are at
-  `HH:29:30`. The nearest-time join records the offset explicitly (maximum
-  observed offset: 0.5 minutes).
-- The Dst dataset starts in November 2010. Solar-wind observations before that
-  remain in the analysis with missing Dst rather than being discarded.
+- All OMNI2 variables share hourly UTC bin-midpoint timestamps (`HH:30:00`); no
+  separate Dst dataset or time join is used.
+- The OMNI HAPI metadata description of Dst coverage appears stale; retrieved
+  values cover the selected period. Missingness is measured from the actual
+  downloaded file and omitted hourly grid records remain missing.
 - OMNI quality fill values become missing values. No interpolation is used for
   modelling.
 
-### Missingness in the solar-wind/context join
+### Missingness in the single OMNI2 dataset
 
 | column | rows | missing | missing_percent |
 |---|---|---|---|
@@ -38,6 +37,7 @@ candidate unusual observations, not verified solar events.
 | tp | 96421.00 | 153.00 | 0.16 |
 | b_mag | 96421.00 | 7.00 | 0.01 |
 | bz_gsm | 96421.00 | 33.00 | 0.03 |
+| dst | 96421.00 | 0.00 | 0.00 |
 
 ## Exploratory statistics
 
@@ -52,7 +52,7 @@ Correlation is descriptive and does not imply causation.
 | tp | 96268.00 | 59475.00 | 10089.67 | 357749.23 | 153.00 |
 | b_mag | 96414.00 | 4.70 | 1.80 | 14.90 | 7.00 |
 | bz_gsm | 96388.00 | -0.10 | -7.50 | 7.20 | 33.00 |
-| dst | 89125.00 | -8.00 | -68.00 | 16.00 | 7296.00 |
+| dst | 96421.00 | -8.00 | -67.00 | 16.00 | 0.00 |
 
 Figures: `results/figures/time_series_daily.png`,
 `results/figures/distributions.png`, and
@@ -111,13 +111,13 @@ independent labels.
 
 | detector | intervals | icme_overlaps | icme_overlap_percent | intervals_with_dst_le_minus50 |
 |---|---|---|---|---|
-| detector_consensus_flag | 339.00 | 47.00 | 13.86 | 82.00 |
-| detector_union_flag | 3201.00 | 169.00 | 5.28 | 195.00 |
-| iqr_any_flag | 2121.00 | 167.00 | 7.87 | 209.00 |
-| isolation_flag | 235.00 | 53.00 | 22.55 | 79.00 |
-| lof_flag | 533.00 | 43.00 | 8.07 | 63.00 |
-| robust_any_flag | 1680.00 | 152.00 | 9.05 | 198.00 |
-| statistical_flag | 2946.00 | 136.00 | 4.62 | 165.00 |
+| detector_consensus_flag | 339.00 | 47.00 | 13.86 | 85.00 |
+| detector_union_flag | 3201.00 | 169.00 | 5.28 | 206.00 |
+| iqr_any_flag | 2121.00 | 167.00 | 7.87 | 218.00 |
+| isolation_flag | 235.00 | 53.00 | 22.55 | 81.00 |
+| lof_flag | 533.00 | 43.00 | 8.07 | 67.00 |
+| robust_any_flag | 1680.00 | 152.00 | 9.05 | 207.00 |
+| statistical_flag | 2946.00 | 136.00 | 4.62 | 174.00 |
 
 An ICME overlap indicates temporal coincidence with the Richardson/Cane
 catalogue, not proof that an anomaly is an ICME. The catalogue does not cover
@@ -139,7 +139,7 @@ parameters and Dst in a window around each interval.
 | CS02 | Dst-associated candidate | detector_consensus_flag | 2015-06-22 18:30:00+00:00 | 2015-06-23 06:30:00+00:00 | 13.00 | 4.50 | -198.00 | overlaps Richardson-Cane ICME interval; sustained high-speed-flow signature; HSS candidate for review; strong southward GSM Bz within interval; storm-level Dst context within interval |
 | CS03 | ML-only candidate | isolation_flag | 2015-12-20 12:30:00+00:00 | 2015-12-21 02:30:00+00:00 | 15.00 | 14.00 | -166.00 | overlaps Richardson-Cane ICME interval; strong southward GSM Bz within interval; storm-level Dst context within interval |
 | CS04 | statistical-only candidate | statistical_flag | 2014-04-05 11:30:00+00:00 | 2014-04-06 14:30:00+00:00 | 28.00 | 16.50 | -15.00 | overlaps Richardson-Cane ICME interval; sustained high-speed-flow signature; HSS candidate for review |
-| CS05 | unresolved consensus candidate | detector_consensus_flag | 2010-01-04 09:30:00+00:00 | 2010-01-04 14:30:00+00:00 | 6.00 | 0.00 |  | unclassified candidate; inspect parameter evolution and data quality |
+| CS05 | unresolved consensus candidate | detector_consensus_flag | 2010-01-04 09:30:00+00:00 | 2010-01-04 14:30:00+00:00 | 6.00 | 0.00 | -5.00 | unclassified candidate; inspect parameter evolution and data quality |
 
 Figures are saved in `results/figures/case_studies/`.
 
@@ -177,7 +177,7 @@ The NASA data download script is `scripts/02_download_omni.py`.
 ## Sources
 
 - NASA CDAWeb HAPI, dataset `OMNI2_H0_MRG1HR`.
-- World Data Center for Geomagnetism, Kyoto, Dst DOI
-  [10.17593/14515-74000](https://doi.org/10.17593/14515-74000).
+- OMNI2 `DST1800` is the Dst parameter carried within the NASA dataset; it is
+  used as context only.
 - Richardson and Cane near-Earth ICME catalogue, DOI
   [10.7910/DVN/C2MHTH](https://doi.org/10.7910/DVN/C2MHTH).
