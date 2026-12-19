@@ -1,5 +1,0 @@
-case,event_id,start_utc,duration_h,interpretation,confidence,min_dst,detectors,evidence
-Dst-associated,EV-0182,2015-03-17 05:00:00+00:00,23,consistent with ICME,medium,-234.0,"stat_rolling_mad, ml_iforest, ml_lof","|B| peak 31.5 nT (x3.9 pre-event); enhanced smooth |B| (CV 0.21); step-like jump at start (sheath/shock); also consistent with HSS, shock"
-ML-only,EV-0183,2015-03-21 21:00:00+00:00,24,consistent with HSS,high,-56.0,ml_lof,Vpeak 706 km/s; dV +122 km/s vs pre-event; moderate |B| (median 8.6 nT); 24 h above 500 km/s
-statistical-only,EV-0021,2010-12-28 12:00:00+00:00,6,consistent with ICME,medium,-43.0,stat_rolling_mad,"|B| peak 13.2 nT (x2.9 pre-event); smooth Bz rotation (min -11.1 nT); step-like jump at start (sheath/shock); also consistent with SIR/CIR, shock"
-unexplained (high agreement),EV-0314,2019-10-31 01:00:00+00:00,4,unclassified candidate,none,-19.0,"stat_rolling_mad, ml_iforest, ml_lof",no diagnostic signature found

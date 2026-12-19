@@ -1,9 +1,0 @@
-step,rows,note
-raw rows read,96421,
-after dropping exact duplicate rows,96421,0 removed
-after resolving conflicting duplicate timestamps,96421,"0 removed (first kept, logged in interim/)"
-sorted chronologically,96421,already sorted: True
-inside study window,96421,
-after reindex to full hourly grid,96432,17 hours have no data at all
-low-coverage hours set to NaN,96432,"imf=0, plasma=0"
-soft range violations flagged (kept),96432,0 hours flagged

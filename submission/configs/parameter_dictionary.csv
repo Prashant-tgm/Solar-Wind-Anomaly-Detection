@@ -1,7 +1,0 @@
-symbol,unit,physical_meaning,dtype,source_field
-Vsw,km/s,Speed of the solar-wind plasma,float,OMNI2 word 25
-Np,cm^-3,Proton number density,float,OMNI2 word 24
-Tp,K,Proton temperature (thermal state),float,OMNI2 word 23
-Bmag,nT,Magnitude of the interplanetary magnetic field |B|,float,OMNI2 word 9
-Bz,nT,"North-south IMF component, GSM coordinates",float,OMNI2 word 17
-Dst,nT,"Geomagnetic storm-time index (context only, NOT a detector input)",float,WDC Kyoto / OMNI2 word 41
