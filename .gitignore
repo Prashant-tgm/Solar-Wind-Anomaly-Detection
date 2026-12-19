@@ -15,6 +15,10 @@ data/raw/*
 !data/raw/source_manifest.md
 data/processed/*
 results/figures/*
+!results/figures/*.png
+!results/figures/case_studies/
+results/figures/case_studies/*
+!results/figures/case_studies/*.png
 results/tables/*
 results/models/*
 !data/processed/.gitkeep
@@ -32,3 +36,4 @@ Solar_Wind_Anomaly_Detection.ipynb
 submission.zip
 PS-Science-Vertical.pdf
 submission
+hour_dst_2010-11-01T000000Z_2026-12-01T000000Z.csv
