@@ -8,8 +8,11 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import seaborn as sns
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import RobustScaler
 
 from .config import SOLAR_WIND_FEATURES
 
@@ -37,10 +40,13 @@ def create_eda_outputs(
     frame: pd.DataFrame,
     output_dir: str | Path,
     solar_features: tuple[str, ...] = SOLAR_WIND_FEATURES,
+    table_dir: str | Path | None = None,
 ) -> dict[str, Path]:
-    """Save summary tables, time-series panels and distributions."""
+    """Save EDA figures, summary tables, covariance, and PCA matrix exports."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    table_dir = Path(table_dir) if table_dir is not None else output_dir
+    table_dir.mkdir(parents=True, exist_ok=True)
     data = frame.copy()
     data["timestamp"] = pd.to_datetime(data["timestamp"], utc=True)
     available = [name for name in (*solar_features, "dst") if name in data.columns]
@@ -52,9 +58,63 @@ def create_eda_outputs(
     paths["summary"] = stats_path
 
     correlations = data[available].corr(method="spearman")
-    correlation_path = output_dir / "spearman_correlations.csv"
+    correlation_path = table_dir / "spearman_correlations.csv"
     correlations.to_csv(correlation_path)
     paths["correlations"] = correlation_path
+
+    # Export interpretable matrix artifacts from the five detector features only.
+    # Dst is retained as context and deliberately excluded from covariance/PCA.
+    matrix_data = data[list(solar_features)].dropna()
+    if matrix_data.empty:
+        raise ValueError("Cannot export covariance/PCA matrices: no complete feature rows.")
+
+    covariance_path = table_dir / "feature_covariance_matrix.csv"
+    matrix_data.cov().to_csv(covariance_path)
+    paths["covariance_matrix"] = covariance_path
+
+    scaler = RobustScaler()
+    scaled = scaler.fit_transform(matrix_data)
+    pca = PCA(n_components=len(solar_features), svd_solver="full")
+    projected = pca.fit_transform(scaled)
+    components = pd.DataFrame(
+        pca.components_,
+        index=[f"PC{i}" for i in range(1, len(solar_features) + 1)],
+        columns=list(solar_features),
+    )
+    components.index.name = "component"
+    components_path = table_dir / "pca_components.csv"
+    components.to_csv(components_path)
+    paths["pca_components"] = components_path
+
+    projection = pd.DataFrame(
+        projected,
+        columns=[f"PC{i}" for i in range(1, len(solar_features) + 1)],
+        index=matrix_data.index,
+    )
+    projection.insert(0, "timestamp", data.loc[matrix_data.index, "timestamp"].to_numpy())
+    projection_path = table_dir / "pca_projection_scores.csv"
+    projection.to_csv(projection_path, index=False)
+    paths["pca_projection_scores"] = projection_path
+
+    explained = pd.DataFrame(
+        {
+            "component": [f"PC{i}" for i in range(1, len(solar_features) + 1)],
+            "explained_variance": pca.explained_variance_,
+            "explained_variance_ratio": pca.explained_variance_ratio_,
+            "cumulative_explained_variance_ratio": np.cumsum(pca.explained_variance_ratio_),
+            "n_complete_rows": len(matrix_data),
+        }
+    )
+    explained_path = table_dir / "pca_explained_variance.csv"
+    explained.to_csv(explained_path, index=False)
+    paths["pca_explained_variance"] = explained_path
+
+    scaler_params = pd.DataFrame(
+        {"feature": list(solar_features), "robust_center": scaler.center_, "robust_scale": scaler.scale_}
+    )
+    scaler_path = table_dir / "pca_robust_scaler_parameters.csv"
+    scaler_params.to_csv(scaler_path, index=False)
+    paths["pca_scaler_parameters"] = scaler_path
 
     plot_data = data.set_index("timestamp")[available].resample("D").median()
     figure, axes = plt.subplots(len(available), 1, figsize=(15, 2.5 * len(available)), sharex=True)

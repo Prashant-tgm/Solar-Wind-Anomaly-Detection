@@ -20,6 +20,11 @@ results/figures/*
 results/figures/case_studies/*
 !results/figures/case_studies/*.png
 results/tables/*
+!results/tables/feature_covariance_matrix.csv
+!results/tables/pca_components.csv
+!results/tables/pca_explained_variance.csv
+!results/tables/pca_projection_scores.csv
+!results/tables/pca_robust_scaler_parameters.csv
 results/models/*
 !data/processed/.gitkeep
 !results/figures/.gitkeep
